@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: project3-docker-kubernetes
+data:
+  RABBITMQ_HOST: "rabbitmq-service"
+  DB1_HOST:      "db1-service"
+  DB1_NAME:      "iot_db"
+  DB2_HOST:      "db2-service"
+  DB2_NAME:      "analytics_db"

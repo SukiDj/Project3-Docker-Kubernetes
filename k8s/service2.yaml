@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service2
+  namespace: project3-docker-kubernetes
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: service2}
+  template:
+    metadata:
+      labels: {app: service2}
+    spec:
+      containers:
+      - name: service2
+        image: service2:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8000
+        env:
+        - {name: DB_USER,       valueFrom: {secretKeyRef:    {name: app-secrets, key: DB2_USER}}}
+        - {name: DB_PASSWORD,   valueFrom: {secretKeyRef:    {name: app-secrets, key: DB2_PASSWORD}}}
+        - {name: DB_HOST,       valueFrom: {configMapKeyRef: {name: app-config,  key: DB2_HOST}}}
+        - {name: DB_NAME,       valueFrom: {configMapKeyRef: {name: app-config,  key: DB2_NAME}}}
+        - {name: RABBITMQ_HOST, valueFrom: {configMapKeyRef: {name: app-config,  key: RABBITMQ_HOST}}}
+        - {name: RABBITMQ_USER, valueFrom: {secretKeyRef:    {name: app-secrets, key: RABBITMQ_USER}}}
+        - {name: RABBITMQ_PASS, valueFrom: {secretKeyRef:    {name: app-secrets, key: RABBITMQ_PASS}}}
+        resources:
+          requests: {memory: "128Mi", cpu: "100m"}
+          limits:   {memory: "256Mi", cpu: "500m"}
+        readinessProbe:
+          httpGet: {path: /health, port: 8000}
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        livenessProbe:
+          httpGet: {path: /health, port: 8000}
+          initialDelaySeconds: 30
+          periodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service2-service
+  namespace: project3-docker-kubernetes
+spec:
+  selector: {app: service2}
+  type: NodePort
+  ports:
+  - {port: 80, targetPort: 8000, nodePort: 30002}
