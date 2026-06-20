@@ -1,0 +1,22 @@
+@"
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.egg-info/
+dist/
+build/
+
+# Docker volumes
+.docker/
+
+# IDE fajlovi
+.vscode/
+.idea/
+*.swp
+
+# OS fajlovi
+.DS_Store
+Thumbs.db
+"@ | Out-File -FilePath ".gitignore" -Encoding UTF8
